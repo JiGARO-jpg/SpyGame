@@ -6,6 +6,15 @@ const cardFront = document.getElementById('card-front');
 const cardBack = document.getElementById('card-back');
 const playerLabel = document.getElementById('player-label');
 
+// Language toggle & translatable UI elements
+const langButtons = document.querySelectorAll('.lang-btn');
+const appTitle = document.getElementById('app-title');
+const playersLabel = document.getElementById('players-label');
+const spiesLabel = document.getElementById('spies-label');
+const categoryLabel = document.getElementById('category-label');
+const footerPrefix = document.getElementById('footer-prefix');
+const gameHeading = document.getElementById('game-heading');
+
 // Player/Spies controls
 const playersDec = document.getElementById('players-dec');
 const playersInc = document.getElementById('players-inc');
@@ -23,6 +32,7 @@ const revealResult = document.getElementById('reveal-result');
 const roundInfo = document.getElementById('round-info');
 
 // State
+let currentLang = localStorage.getItem('spyPartyLang') === 'ru' ? 'ru' : 'en';
 let totalPlayers = 5;
 let numSpies = 1;
 let category = 'all';
@@ -35,67 +45,194 @@ let isTransitioning = false;
 let roundTime = 60;
 let roundTimer = null;
 
-// Word bank
-const wordBank = {
-  places: [
-    'beach', 'casino', 'cinema', 'hospital', 'museum', 'market', 'park',
-    'restaurant', 'school', 'airport', 'library', 'motel', 'office', 'bank',
-    'stadium', 'plaza', 'theater', 'university', 'community center', 'police station',
-    'fire station', 'bakery', 'dentist office', 'pharmacy', 'veterinary clinic',
-    'laundry', 'gym', 'shopping mall', 'supermarket', 'grocery store', 'bookstore',
-    'hotel', 'cathedral', 'municipal building', 'post office', 'telecommunications office',
-    'cobbler', 'butcher', 'hairdresser', 'garage', 'taxi stand', 'parking lot',
-    'playground', 'zen garden', 'antique store', 'railroad station', 'sports arena'
-  ],
-  items: [
-    'remote control', 'key', 'stamp', 'glasses', 'umbrella', 'cup', 'phone',
-    'wallet', 'watch', 'book', 'pencil', 'fork', 'mask', 'badge', 'candle',
-    'compass', 'microphone', 'microscope', 'mirror', 'notebook', 'match', 'ring',
-    'scissors', 'tape', 'trousers', 'hat', 'keychain', 'camera', 'charger', 'chain',
-    'lighter', 'note', 'pen', 'pencil', 'plate', 'sponge', 'spoon', 'towel', 'vine',
-    'clock', 'vase', 'wallet', 'vehicle', 'weather', 'wine', 'wireless',
-    'toolkit', 'ruler', 'tape measure', 'thermos', 'teapot', 'plastic bag', 'breakfast set',
-    'walking stick', 'pot', 'pan', 'bowl', 'fork', 'spoon', 'teaspoon', 'tongs',
-    'hot plate', 'parchment paper', 'plastic container', 'metal spoon',
-    'plastic fork', 'plastic spoon', 'rubber gloves', 'plastic bottle', 'paper towel',
-    'paper cup', 'paper plate', 'plastic container', 'plastic bag', 'plastic gloves',
-    'plastic wrapper', 'plastic straw', 'plastic cup', 'plastic fork', 'plastic spoon',
-    'plastic knife', 'plastic cup', 'plastic bottle', 'plastic container', 'plastic bag'
-  ],
-  professions: [
-    'architect', 'designer', 'digital artist', 'cook', 'engineer', 'electrician',
-    'photographer', 'cameraman', 'chef', 'doctor', 'dentist', 'freshman',
-    'second-year student', 'lawyer', 'university lecturer', 'janitor', 'accountant',
-    'astronomer', 'mechanic', 'manager', 'maid', 'carpenter', 'waitress',
-    'security guard', 'ambulance driver', 'steward', 'farmer', 'teacher',
-    'veterinary surgeon', 'translator', 'conductor', 'plumber', 'policeman',
-    'police officer', 'pilot', 'operator', 'postman', 'boxer', 'director',
-    'fireman', 'welder', 'rancher', 'actor', 'sailor', 'seamstress',
-    'appraiser', 'tailor', 'musician', 'artist', 'writer', 'programmer'
-  ],
-  food: [
-    'apple', 'candy', 'fish', 'latte', 'pasta', 'cracker', 'sauce',
-    'bread', 'tuna', 'meatball', 'pizza', 'sushi', 'burger', 'beef',
-    'pork', 'eggs', 'bacon', 'lamb', 'chicken', 'steak', 'fish',
-    'milk', 'tea', 'coffee', 'juice', 'wine', 'beer', 'soda',
-    'cocktail', 'water', 'smoothie', 'shake', 'dessert', 'snack', 'breakfast',
-    'dinner', 'lunch', 'snack bar', 'fast food', 'mexican food', 'chinese food',
-    'italian food', 'indian food', 'japanese food', 'french food', 'greek food',
-    'turkish food', 'thai food', 'vietnamese food', 'middle eastern food', 'asian food',
-    'soul food', 'american food', 'british food', 'irish food', 'german food',
-    'french cuisine', 'mediterranean food', 'seafood', 'steakhouse', 'bistro',
-    'cafe', 'restaurant', 'pub', 'bar', 'diner', 'buffet', 'takeout',
-    'delivery', 'catering', 'dining hall', 'snack stand', 'food truck',
-    'street food', 'roadside stand', 'market stall'
-  ]
+// Translations
+const translations = {
+  en: {
+    title: 'Spy Party',
+    playersLabel: 'Total Players',
+    spiesLabel: 'Spies',
+    categoryLabel: 'Category',
+    categories: {
+      all: 'All Categories',
+      places: 'Places',
+      items: 'Everyday Items',
+      professions: 'Professions',
+      food: 'Food & Drink'
+    },
+    startBtn: 'Start Game',
+    footerPrefix: 'Made by JiGARO',
+    gameHeading: 'Round in progress',
+    playAgainBtn: 'Play Again',
+    spiesAlert: 'Number of spies must be less than total players',
+    playerPrompt: (n) => `Player ${n} — Tap card to reveal`,
+    spyCard: 'YOU ARE SPY',
+    roundInfo: (players, spies) => `${players} players · ${spies} spy${spies > 1 ? 's' : ''}`,
+    revealBtn: (time) => `Reveal Spy / End Round (Time: ${time}s)`,
+    roundOver: 'Round Over',
+    secretWord: 'Secret word:',
+    spyHeading: (spies) => `Spy${spies > 1 ? 's' : ''}:`,
+    spyPlayers: (spys) => `Player${spys.length > 1 ? 's' : ''} ${spys.join(', ')}`
+  },
+  ru: {
+    title: 'Шпион',
+    playersLabel: 'Всего игроков',
+    spiesLabel: 'Шпионы',
+    categoryLabel: 'Категория',
+    categories: {
+      all: 'Все категории',
+      places: 'Места',
+      items: 'Предметы',
+      professions: 'Профессии',
+      food: 'Еда и напитки'
+    },
+    startBtn: 'Начать игру',
+    footerPrefix: 'Создано JiGARO',
+    gameHeading: 'Раунд идёт',
+    playAgainBtn: 'Играть снова',
+    spiesAlert: 'Количество шпионов должно быть меньше количества игроков',
+    playerPrompt: (n) => `Игрок ${n} — Нажмите на карту`,
+    spyCard: 'ВЫ ШПИОН',
+    roundInfo: (players, spies) => `Игроков: ${players} · Шпионов: ${spies}`,
+    revealBtn: (time) => `Раскрыть шпиона / Завершить (${time}с)`,
+    roundOver: 'Раунд окончен',
+    secretWord: 'Загаданное слово:',
+    spyHeading: (spies) => (spies > 1 ? 'Шпионы:' : 'Шпион:'),
+    spyPlayers: (spys) => `${spys.length > 1 ? 'Игроки' : 'Игрок'} ${spys.join(', ')}`
+  }
 };
 
-// Word bank (combined for all categories)
-let allWords = [];
-Object.values(wordBank).forEach(wordsArr => {
-  allWords = allWords.concat(wordsArr);
+// Word banks by language
+const wordBanks = {
+  en: {
+    places: [
+      'beach', 'casino', 'cinema', 'hospital', 'museum', 'market', 'park',
+      'restaurant', 'school', 'airport', 'library', 'motel', 'office', 'bank',
+      'stadium', 'plaza', 'theater', 'university', 'community center', 'police station',
+      'fire station', 'bakery', 'dentist office', 'pharmacy', 'veterinary clinic',
+      'laundry', 'gym', 'shopping mall', 'supermarket', 'grocery store', 'bookstore',
+      'hotel', 'cathedral', 'municipal building', 'post office', 'telecommunications office',
+      'cobbler', 'butcher', 'hairdresser', 'garage', 'taxi stand', 'parking lot',
+      'playground', 'zen garden', 'antique store', 'railroad station', 'sports arena'
+    ],
+    items: [
+      'remote control', 'key', 'stamp', 'glasses', 'umbrella', 'cup', 'phone',
+      'wallet', 'watch', 'book', 'pencil', 'fork', 'mask', 'badge', 'candle',
+      'compass', 'microphone', 'microscope', 'mirror', 'notebook', 'match', 'ring',
+      'scissors', 'tape', 'trousers', 'hat', 'keychain', 'camera', 'charger', 'chain',
+      'lighter', 'note', 'pen', 'plate', 'sponge', 'spoon', 'towel',
+      'clock', 'vase', 'toolkit', 'ruler', 'tape measure', 'thermos', 'teapot',
+      'walking stick', 'pot', 'pan', 'bowl', 'teaspoon', 'tongs',
+      'hot plate', 'parchment paper', 'rubber gloves', 'paper towel'
+    ],
+    professions: [
+      'architect', 'designer', 'digital artist', 'cook', 'engineer', 'electrician',
+      'photographer', 'cameraman', 'chef', 'doctor', 'dentist', 'freshman',
+      'lawyer', 'university lecturer', 'janitor', 'accountant',
+      'astronomer', 'mechanic', 'manager', 'maid', 'carpenter', 'waitress',
+      'security guard', 'ambulance driver', 'steward', 'farmer', 'teacher',
+      'veterinary surgeon', 'translator', 'conductor', 'plumber', 'police officer',
+      'pilot', 'operator', 'postman', 'boxer', 'director',
+      'fireman', 'welder', 'rancher', 'actor', 'sailor', 'seamstress',
+      'appraiser', 'tailor', 'musician', 'artist', 'writer', 'programmer'
+    ],
+    food: [
+      'apple', 'candy', 'fish', 'latte', 'pasta', 'cracker', 'sauce',
+      'bread', 'tuna', 'meatball', 'pizza', 'sushi', 'burger', 'beef',
+      'pork', 'eggs', 'bacon', 'lamb', 'chicken', 'steak',
+      'milk', 'tea', 'coffee', 'juice', 'wine', 'beer', 'soda',
+      'cocktail', 'water', 'smoothie', 'shake', 'dessert', 'snack', 'breakfast',
+      'dinner', 'lunch', 'fast food', 'mexican food', 'chinese food',
+      'italian food', 'indian food', 'japanese food', 'french food', 'greek food',
+      'turkish food', 'thai food', 'seafood', 'steakhouse', 'bistro',
+      'cafe', 'restaurant', 'pub', 'bar', 'diner', 'buffet', 'food truck'
+    ]
+  },
+  ru: {
+    places: [
+      'пляж', 'казино', 'кинотеатр', 'больница', 'музей', 'рынок', 'парк',
+      'ресторан', 'школа', 'аэропорт', 'библиотека', 'мотель', 'офис', 'банк',
+      'стадион', 'площадь', 'театр', 'университет', 'полицейский участок',
+      'пожарная часть', 'пекарня', 'стоматология', 'аптека', 'ветклиника',
+      'прачечная', 'спортзал', 'торговый центр', 'супермаркет', 'книжный магазин',
+      'отель', 'собор', 'почта', 'парикмахерская', 'гараж', 'парковка',
+      'детская площадка', 'антикварный магазин', 'вокзал', 'ледовая арена',
+      'зоопарк', 'аквапарк', 'метро', 'заправка', 'сауна', 'ночной клуб'
+    ],
+    items: [
+      'пульт', 'ключ', 'марка', 'очки', 'зонт', 'чашка', 'телефон',
+      'кошелёк', 'часы', 'книга', 'карандаш', 'вилка', 'маска', 'бейдж', 'свеча',
+      'компас', 'микрофон', 'микроскоп', 'зеркало', 'блокнот', 'спичка', 'кольцо',
+      'ножницы', 'скотч', 'шляпа', 'брелок', 'камера', 'зарядка', 'цепь',
+      'зажигалка', 'ручка', 'тарелка', 'губка', 'ложка', 'полотенце',
+      'ваза', 'линейка', 'рулетка', 'термос', 'чайник', 'трость',
+      'кастрюля', 'сковорода', 'миска', 'щипцы', 'бумажное полотенце', 'рюкзак'
+    ],
+    professions: [
+      'архитектор', 'дизайнер', 'повар', 'инженер', 'электрик',
+      'фотограф', 'оператор', 'шеф-повар', 'врач', 'стоматолог',
+      'адвокат', 'преподаватель', 'уборщик', 'бухгалтер',
+      'астроном', 'механик', 'менеджер', 'горничная', 'плотник', 'официантка',
+      'охранник', 'водитель скорой', 'стюард', 'фермер', 'учитель',
+      'ветеринар', 'переводчик', 'кондуктор', 'сантехник', 'полицейский',
+      'пилот', 'почтальон', 'боксёр', 'режиссёр',
+      'пожарный', 'сварщик', 'актёр', 'моряк', 'портной',
+      'музыкант', 'художник', 'писатель', 'программист', 'бариста'
+    ],
+    food: [
+      'яблоко', 'конфета', 'рыба', 'латте', 'паста', 'крекер', 'соус',
+      'хлеб', 'тунец', 'тефтели', 'пицца', 'суши', 'бургер', 'говядина',
+      'свинина', 'яйца', 'бекон', 'баранина', 'курица', 'стейк',
+      'молоко', 'чай', 'кофе', 'сок', 'вино', 'пиво', 'газировка',
+      'коктейль', 'вода', 'смузи', 'молочный коктейль', 'десерт', 'завтрак',
+      'ужин', 'обед', 'фастфуд', 'борщ', 'пельмени', 'шашлык', 'шаурма',
+      'мороженое', 'торт', 'сыр', 'шоколад', 'блины', 'плов', 'хинкали'
+    ]
+  }
+};
+
+function getAllWords(lang) {
+  let combined = [];
+  Object.values(wordBanks[lang]).forEach(wordsArr => {
+    combined = combined.concat(wordsArr);
+  });
+  return [...new Set(combined)].sort();
+}
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('spyPartyLang', lang);
+  document.documentElement.lang = lang;
+
+  const t = translations[lang];
+  document.title = t.title;
+  appTitle.textContent = t.title;
+  playersLabel.textContent = t.playersLabel;
+  spiesLabel.textContent = t.spiesLabel;
+  categoryLabel.textContent = t.categoryLabel;
+  startBtn.textContent = t.startBtn;
+  footerPrefix.textContent = t.footerPrefix;
+  gameHeading.textContent = t.gameHeading;
+  playAgainBtn.textContent = t.playAgainBtn;
+
+  Array.from(categorySelect.options).forEach(opt => {
+    if (t.categories[opt.value]) {
+      opt.textContent = t.categories[opt.value];
+    }
+  });
+
+  langButtons.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+}
+
+langButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    applyLanguage(btn.dataset.lang);
+  });
 });
-allWords = [...new Set(allWords)].sort();
+
+// Apply initial language on load
+applyLanguage(currentLang);
 
 // Setup screen controls
 playersDec.addEventListener('click', () => {
@@ -187,16 +324,20 @@ card.addEventListener('click', () => {
 
 // Start game
 function startGame() {
+  const t = translations[currentLang];
+
   if (numSpies >= totalPlayers) {
-    alert('Number of spies must be less than total players');
+    alert(t.spiesAlert);
     return;
   }
 
-  // Get words for selected category
+  category = categorySelect.value;
+
+  // Get words for selected category and language
   if (category === 'all') {
-    words = [...allWords].sort(() => 0.5 - Math.random());
+    words = getAllWords(currentLang).sort(() => 0.5 - Math.random());
   } else {
-    const selectedWords = wordBank[category];
+    const selectedWords = wordBanks[currentLang][category];
     words = [...selectedWords].sort(() => 0.5 - Math.random());
   }
 
@@ -223,14 +364,16 @@ function startGame() {
 
 // Render current player's card
 function renderCard() {
-  playerLabel.textContent = `Player ${currentPlayerIndex + 1} — Tap card to reveal`;
+  const t = translations[currentLang];
+
+  playerLabel.textContent = t.playerPrompt(currentPlayerIndex + 1);
   cardFront.textContent = playerLabel.textContent;
   cardBack.innerHTML = '';
 
   if (spys.includes(currentPlayerIndex + 1)) {
     const spyText = document.createElement('div');
     spyText.className = 'spy-text';
-    spyText.textContent = 'YOU ARE SPY';
+    spyText.textContent = t.spyCard;
     cardBack.appendChild(spyText);
   } else {
     const wordText = document.createElement('div');
@@ -239,7 +382,9 @@ function renderCard() {
 
     const categoryText = document.createElement('div');
     categoryText.className = 'card-category';
-    categoryText.textContent = category === 'all' ? currentWord : category.toUpperCase();
+    categoryText.textContent = category === 'all'
+      ? currentWord
+      : t.categories[category].toUpperCase();
 
     cardBack.appendChild(wordText);
     cardBack.appendChild(categoryText);
@@ -248,7 +393,8 @@ function renderCard() {
 
 // End flashcards setup (called after game screen shows)
 function endFlashcards() {
-  roundInfo.textContent = `${totalPlayers} players · ${numSpies} spy${numSpies > 1 ? 's' : ''}`;
+  const t = translations[currentLang];
+  roundInfo.textContent = t.roundInfo(totalPlayers, numSpies);
 
   roundTime = 60;
   updateRevealBtn();
@@ -266,19 +412,20 @@ function endFlashcards() {
 
 // Update reveal button text
 function updateRevealBtn() {
-  revealBtn.textContent = `Reveal Spy / End Round (Time: ${roundTime}s)`;
+  revealBtn.textContent = translations[currentLang].revealBtn(roundTime);
 }
 
 // Reveal spies and end round
 function revealSpy() {
   clearInterval(roundTimer);
+  const t = translations[currentLang];
 
   revealResult.classList.remove('hidden');
   revealResult.innerHTML = `
-    <h3>Round Over</h3>
-    <p><strong>Secret word:</strong> ${currentWord}</p>
-    <p><strong>Spy${numSpies > 1 ? 's' : ''}:</strong></p>
-    <p class="spy-players">Player${numSpies > 1 ? 's' : ''} ${spys.join(', ')}</p>
+    <h3>${t.roundOver}</h3>
+    <p><strong>${t.secretWord}</strong> ${currentWord}</p>
+    <p><strong>${t.spyHeading(numSpies)}</strong></p>
+    <p class="spy-players">${t.spyPlayers(spys)}</p>
   `;
 
   revealBtn.classList.add('hidden');
