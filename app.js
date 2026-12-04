@@ -43,7 +43,7 @@ let spys = [];
 let currentPlayerIndex = 0;
 let isFlipped = false;
 let isTransitioning = false;
-let roundTime = 60;
+let roundTime = 300;
 let roundTimer = null;
 
 // Bilingual Word Bank (English + Russian)
