@@ -1,3 +1,13 @@
+// Prevent iOS Safari double-tap-to-zoom completely
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
 const setupScreen = document.getElementById('setup');
 const flashcardsScreen = document.getElementById('flashcards');
 const gameScreen = document.getElementById('game');
@@ -21,6 +31,7 @@ const revealBtn = document.getElementById('reveal-btn');
 const playAgainBtn = document.getElementById('play-again-btn');
 const revealResult = document.getElementById('reveal-result');
 const roundInfo = document.getElementById('round-info');
+const startingPlayerEl = document.getElementById('starting-player');
 
 // State
 let totalPlayers = 5;
@@ -394,14 +405,10 @@ function renderCard() {
 function endFlashcards() {
   roundInfo.textContent = `${totalPlayers} players · ${numSpies} spy${numSpies > 1 ? 's' : ''}`;
 
-  // Ensure totalPlayers is parsed as a number
-  const total = parseInt(totalPlayers, 10) || 5; 
-  // Pick random player from 1 to total
+  // Robust parsing to guarantee numeric output
+  const total = parseInt(totalPlayers, 10) || 5;
   const firstSpeaker = Math.floor(Math.random() * total) + 1;
-
-  // Render player starts text
   startingPlayerEl.innerHTML = `<span>Player ${firstSpeaker}</span> starts talking!`;
-  // MUST reveal it by removing .hidden
   startingPlayerEl.classList.remove('hidden');
 
   roundTime = 60;
@@ -427,6 +434,7 @@ function updateRevealBtn() {
 function revealSpy() {
   clearInterval(roundTimer);
 
+  startingPlayerEl.classList.add('hidden');
   revealResult.classList.remove('hidden');
   revealResult.innerHTML = `
     <h3>Round Over</h3>
@@ -458,6 +466,8 @@ function resetGame() {
 
   playersCount.textContent = totalPlayers;
   spiesCount.textContent = numSpies;
+  startingPlayerEl.classList.add('hidden');
+  startingPlayerEl.innerHTML = '';
   revealBtn.classList.remove('hidden');
   playAgainBtn.classList.add('hidden');
   revealResult.classList.add('hidden');
