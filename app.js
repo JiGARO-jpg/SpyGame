@@ -394,6 +394,16 @@ function renderCard() {
 function endFlashcards() {
   roundInfo.textContent = `${totalPlayers} players · ${numSpies} spy${numSpies > 1 ? 's' : ''}`;
 
+  // Ensure totalPlayers is parsed as a number
+  const total = parseInt(totalPlayers, 10) || 5; 
+  // Pick random player from 1 to total
+  const firstSpeaker = Math.floor(Math.random() * total) + 1;
+
+  // Render player starts text
+  startingPlayerEl.innerHTML = `<span>Player ${firstSpeaker}</span> starts talking!`;
+  // MUST reveal it by removing .hidden
+  startingPlayerEl.classList.remove('hidden');
+
   roundTime = 60;
   updateRevealBtn();
 
