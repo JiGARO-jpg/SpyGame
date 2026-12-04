@@ -2,6 +2,9 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 :root {
@@ -19,6 +22,7 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
+  touch-action: manipulation;
 }
 
 #app {
@@ -269,6 +273,25 @@ footer a:active {
   font-size: 1rem;
   color: #888;
   margin-bottom: 10px;
+}
+
+#starting-player {
+  margin: 20px auto;
+  padding: 15px 20px;
+  background: var(--card-bg);
+  border: 2px solid var(--accent); /* Uses red accent color */
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  width: 100%;
+  max-width: 280px;
+  box-sizing: border-box;
+}
+
+#starting-player span {
+  color: var(--accent);
+  font-weight: 800;
 }
 
 #timer {
